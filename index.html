@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Concept Explainer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #4361ee;
+      --secondary-color: #3f37c9;
+      --accent-color: #4cc9f0;
+      --light-color: #f8f9fa;
+      --dark-color: #212529;
+      --success-color: #4bb543;
+      --error-color: #f72585;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--light-color);
+      color: var(--dark-color);
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 30px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+
+    h1 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark-color);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      font-size: 16px;
+      transition: var(--transition);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: var(--secondary-color);
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+
+    #result {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid #eee;
+      border-radius: var(--border-radius);
+      min-height: 100px;
+      background-color: #f9f9f9;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(67, 97, 238, 0.2);
+      border-radius: 50%;
+      border-top-color: var(--primary-color);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      color: var(--error-color);
+      margin-top: 10px;
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #6c757d;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Concept Explainer</h1>
+
+    <div class="form-group">
+      <label for="concept">Concept to Explain</label>
+      <input type="text" id="concept" placeholder="Enter a concept (e.g., quantum computing)">
+    </div>
+
+    <div class="form-group">
+      <label for="language">Language</label>
+      <select id="language">
+        <option value="English">English</option>
+        <option value="Spanish">Spanish</option>
+        <option value="French">French</option>
+        <option value="Arabic">Arabic</option>
+        <option value="German">German</option>
+        <option value="Japanese">Japanese</option>
+      </select>
+    </div>
+
+    <button id="explainBtn" onclick="getExplanation()">Get Explanation</button>
+
+    <div id="result"></div>
+
+    <div id="error" class="error"></div>
+  </div>
+
+  <footer>
+    <p>Powered by Google Gemini and LangChain</p>
+  </footer>
+
+  <script>
+    async function getExplanation() {
+      const concept = document.getElementById('concept').value.trim();
+      const language = document.getElementById('language').value;
+      const resultDiv = document.getElementById('result');
+      const errorDiv = document.getElementById('error');
+      const explainBtn = document.getElementById('explainBtn');
+
+      // Clear previous messages
+      resultDiv.innerHTML = '';
+      errorDiv.textContent = '';
+
+      // Validate input
+      if (!concept) {
+        errorDiv.textContent = 'Please enter a concept to explain.';
+        return;
+      }
+
+      // Show loading spinner
+      resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+      explainBtn.disabled = true;
+
+      try {
+        const response = await fetch('http://localhost:8000/explain', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ concept, language })
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to get explanation. Please try again.');
+        }
+
+        const data = await response.json();
+        resultDiv.innerHTML = `<p>${data.explanation}</p>`;
+      } catch (error) {
+        console.error('Error:', error);
+        errorDiv.textContent = error.message || 'An error occurred. Please try again.';
+        resultDiv.innerHTML = '';
+      } finally {
+        explainBtn.disabled = false;
+      }
+    }
+
+    // Add event listener for Enter key
+    document.getElementById('concept').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        getExplanation();
+      }
+    });
+  </script>
+</body>
+</html>
